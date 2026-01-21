@@ -51,13 +51,6 @@ const BTN_GAP = 30;
 const BTN_LEFT_X = CANVAS_WIDTH / 2 - BTN_SIDE_W - BTN_GAP / 2;
 const BTN_RIGHT_X = CANVAS_WIDTH / 2 + BTN_GAP / 2;
 
-// デバッグボタン設定
-const DEBUG_BTN_W = 50;
-const DEBUG_BTN_H = 30;
-const DEBUG_BTN_GAP = 5;
-const DEBUG_BTN_Y = CANVAS_HEIGHT - DEBUG_BTN_H - 10;
-const DEBUG_START_X = CANVAS_WIDTH - (DEBUG_BTN_W * 8 + DEBUG_BTN_GAP * 7) - 10;
-
 // TIPSボタン設定
 const TIPS_BTN_W = 140;
 const TIPS_BTN_H = 45;
@@ -114,7 +107,6 @@ const SKILL_LIST = [
 ];
 
 const levelInfoData = {
-    // ★変更: 指定されたプレイ方法のみを表示するようにHTMLタグを記述
     0: {
         title: "Tutorial<br>基本操作と練習",
         description: `
@@ -173,31 +165,24 @@ const levelInfoData = {
     }
 };
 
-// ★変更: Lv0のときに不要な要素（技術・デフォルト操作説明）を隠す処理を追加
 function updateLevelInfo() {
     const data = levelInfoData[currentLevel];
     if (data && uiTitle) {
         uiTitle.innerHTML = data.title;
         uiDesc.innerHTML = data.description;
 
-        // 見出し要素の取得（HTML構造に依存するためnullチェック）
         const factorsHeader = uiFactors ? uiFactors.previousElementSibling : null;
         const controlsHeader = uiControls ? uiControls.previousElementSibling : null;
 
         if (currentLevel === 0) {
-            // Tutorial: 技術リストとデフォルト操作説明を隠し、description（プレイ方法）のみ見せる
-            if (uiFactors) uiFactors.innerHTML = ""; // 中身を空に
-            if (factorsHeader) factorsHeader.style.display = "none"; // 見出しを隠す
-
-            if (uiControls) uiControls.innerHTML = ""; // descriptionに書いたので重複を避ける
-            if (controlsHeader) controlsHeader.style.display = "none"; // 見出しを隠す
-
+            if (uiFactors) uiFactors.innerHTML = "";
+            if (factorsHeader) factorsHeader.style.display = "none";
+            if (uiControls) uiControls.innerHTML = "";
+            if (controlsHeader) controlsHeader.style.display = "none";
         } else {
-            // 通常レベル: 表示を元に戻す
             if (factorsHeader) factorsHeader.style.display = "block";
             if (controlsHeader) controlsHeader.style.display = "block";
 
-            // --- 操作方法 (Controls) の更新 ---
             if (uiControls) {
                 if (uiControls.previousElementSibling) {
                     uiControls.previousElementSibling.textContent = "操作方法";
@@ -215,7 +200,6 @@ function updateLevelInfo() {
                 `;
             }
 
-            // --- 必要な技術 (Factors) の更新 ---
             if (uiFactors && uiFactors.previousElementSibling) {
                 uiFactors.previousElementSibling.textContent = "スルーパス成功における必要な技術";
             }
@@ -1496,15 +1480,11 @@ function drawOverlay() {
         c.fillStyle = `rgba(0, 255, 127, ${alpha})`;
         c.font = 'bold 28px Arial';
         let startBtnText = "- Click to Start -";
+        if (currentLevel === 0) startBtnText = "- Click to Start Tutorial -";
         c.fillText(startBtnText, CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2 + 120);
 
         drawButton("TIPS", TIPS_BTN_X, TIPS_BTN_Y, TIPS_BTN_W, TIPS_BTN_H, 'info', '20px');
 
-        for (let i = 0; i <= 7; i++) {
-            const lv = i;
-            const bx = DEBUG_START_X + i * (DEBUG_BTN_W + DEBUG_BTN_GAP);
-            drawButton(`Lv${lv}`, bx, DEBUG_BTN_Y, DEBUG_BTN_W, DEBUG_BTN_H, 'debug', '14px');
-        }
         return;
     }
 
@@ -1623,18 +1603,6 @@ function mouseDown(event) {
             clickY >= TIPS_BTN_Y && clickY <= TIPS_BTN_Y + TIPS_BTN_H) {
             isAdviceOpen = true;
             return;
-        }
-
-        // デバッグボタン判定 (0-7)
-        for (let i = 0; i <= 7; i++) {
-            const lv = i;
-            const bx = DEBUG_START_X + i * (DEBUG_BTN_W + DEBUG_BTN_GAP);
-            if (clickX >= bx && clickX <= bx + DEBUG_BTN_W &&
-                clickY >= DEBUG_BTN_Y && clickY <= DEBUG_BTN_Y + DEBUG_BTN_H) {
-                currentLevel = lv;
-                resetGame();
-                return;
-            }
         }
 
         startGame();
